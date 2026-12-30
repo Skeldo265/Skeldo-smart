@@ -35,7 +35,7 @@ export default function App() {
             : <SetupScreen state={state} update={update} done={() => setTab("schedule")} />}
         </View>
         <View style={st.tabs}>
-          {[["schedule", "📅 Schedule"], ["setup", "⚙️ Setup"]].map(([k, label]) => (
+          {[["schedule", "Schedule"], ["setup", "Setup"]].map(([k, label]) => (
             <TouchableOpacity key={k} style={st.tab} onPress={() => setTab(k)}>
               <Text style={[st.tabText, tab === k && st.tabActive]}>{label}</Text>
             </TouchableOpacity>
