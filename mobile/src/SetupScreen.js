@@ -68,7 +68,7 @@ export default function SetupScreen({ state, update, done }) {
 
       <Text style={st.h2}>1. Timetable</Text>
       <Field label="Program code" value={state.program} onChange={(v) => update({ program: v })} placeholder="BED-ICT-3" />
-      <Btn label={state.classes.length ? `Re-upload timetable (${state.classes.length} classes loaded)` : "Upload timetable (.xlsx)"} onPress={pickFile} />
+      <Btn label={state.classes.length ? `Re-upload timetable (${state.classes.length} classes loaded)` : "Upload timetable"} onPress={pickFile} />
       {state.classes.map((c, i) => (
         <View key={i} style={st.chip}>
           <Text style={{ flex: 1 }}>{DAYS[c.day]} {c.start}–{c.end} · {c.title}</Text>
