@@ -108,7 +108,7 @@ export default function SetupScreen({ state, update, done }) {
       </View>
 
       {busy ? <View style={st.busy}><ActivityIndicator color="#4F46E5" /><Text style={{ marginLeft: 8 }}>{busy}</Text></View>
-        : <Btn label="✨ Generate my weekly schedule" onPress={generate} />}
+        : <Btn label="Generate my weekly schedule" onPress={generate} />}
       <Text style={st.note}>Locked blocks (🔒) are kept when you regenerate.</Text>
     </ScrollView>
   );
