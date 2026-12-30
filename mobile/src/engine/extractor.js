@@ -49,7 +49,43 @@ function cleanTitle(cell, code) {
   return t.replace(/\s*\n\s*/g, " · ").replace(/\s+/g, " ").replace(/^[\s\-–—:,;·/()]+|[\s\-–—:,;·/()]+$/g, "");
 }
 
+// Grid layout: start times on one row, end times on the next, programme code in column 1,
+// venues on the row under it, and one sheet (or table) per day.
+const CLOCK_RX = /^\s*(\d{1,2})[:.](\d{2})\s*([AP])\.?M\.?\s*$/i;
+const clock = (t) => { const m = CLOCK_RX.exec(String(t || "")); return m ? (+m[1] % 12) * 60 + +m[2] + (m[3].toUpperCase() === "P" ? 720 : 0) : null; };
+
+function gridClasses(sheets, code) {
+  const key = norm(code), out = [];
+  let matched = 0;
+  for (const sh of sheets) {
+    const rows = sh.rows;
+    const h = rows.findIndex((r, i) => r.filter((c) => clock(c) !== null).length >= 3 && rows[i + 1]?.filter((c) => clock(c) !== null).length >= 3);
+    if (h < 0) continue;
+    let day = dayIndex(sh.name);
+    for (let i = 0; day < 0 && i < h; i++) day = rows[i].map(dayIndex).find((d) => d >= 0) ?? -1;
+    if (day < 0) continue;
+    for (let i = h + 2; i < rows.length; i++) {
+      if (norm(rows[i][0]) !== key) continue;
+      matched++;
+      const venueRow = rows[i + 1] && !String(rows[i + 1][0] || "").trim() ? rows[i + 1] : [];
+      let last = null;
+      for (let c = 1; c < rows[i].length; c++) {
+        const title = String(rows[i][c] || "").replace(/\s+/g, " ").trim();
+        const s = clock(rows[h][c]), e = clock(rows[h + 1][c]);
+        if (!title || s === null || e === null || e <= s) { last = null; continue; }
+        const location = String(venueRow[c] || "").replace(/[\s-]+$/, "").trim();
+        if (last && last.title === title && last.location === location && last.end === fmt(s)) last.end = fmt(e);
+        else out.push((last = { day, start: fmt(s), end: fmt(e), title, location }));
+      }
+    }
+  }
+  out.sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
+  return { classes: out, skipped: 0, matchedRows: matched };
+}
+
 export function extractClasses(sheets, code) {
+  const grid = gridClasses(sheets, code);
+  if (grid.classes.length) return grid;
   const mt = makeMatcher(code);
   let test = mt.strict, matches = collect(sheets, test);
   if (!matches.length) { test = mt.loose; matches = collect(sheets, test); }
